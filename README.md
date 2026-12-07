@@ -69,3 +69,7 @@ For the dataset, it can be downloaded and processed using the script `https://gi
 DSBM-IPF: `python main.py dataset=downscaler_transfer num_steps=30 num_iter=5000 gamma_min=0.01 gamma_max=0.01 model=DownscalerUNET`
 
 DSBM-IMF: `python main.py dataset=downscaler_transfer num_steps=30 num_iter=5000 gamma_min=0.01 gamma_max=0.01 model=DownscalerUNET first_coupling=ind`
+
+## Swiss Roll post-training
+
+[Methods, reward, results, figures and downloadable cycle-24 checkpoints](posttraining/README.md)
