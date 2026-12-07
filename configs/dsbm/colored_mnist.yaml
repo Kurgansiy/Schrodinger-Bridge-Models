@@ -1,0 +1,32 @@
+# @package _global_
+defaults:
+- base
+- /data@data: colored_mnist
+- _self_
+model:
+  dimension: 10
+algorithm:
+  variance:
+  - 3.0
+  - 3.0
+  - 3.0
+  - 3.0
+  - 3.0
+  - 3.0
+  - 3.0
+  - 3.0
+  - 0.02
+  - 0.02
+sampling:
+  checkpoint: pretrained/colored_mnist.pt
+  input_path: ${data.validation.path}
+  direction: f
+  queries: 4
+  draws: 8
+  steps: 256
+  seed: 107000
+  save_trajectories: true
+  decode_rgb: true
+data:
+  dataloader:
+    _target_: dsbm_pretrain.datasets.colored_mnist.dataset.build_dataloader

@@ -1,0 +1,29 @@
+# @package _global_
+# Training always starts from neural DSBM; the Gaussian solution is evaluation only.
+defaults:
+- base
+- /data@data: gaussians
+- reward@reward: linear
+- _self_
+reference:
+  checkpoint: outputs/gaussians/seed_42/2026-12-07_18-09-59-543492/checkpoints/best.ckpt
+model:
+  dimension: 1
+callbacks:
+  evaluation:
+    analytical:
+      _target_: tsbm.callbacks.GaussianEvaluation
+      bridge:
+        _target_: dsbm_pretrain.datasets.gaussians.data_utils.GaussianBridge
+        mean0: ${data.train.mean0}
+        variance0: ${data.train.variance0}
+        mean1: ${data.train.mean1}
+        variance1: ${data.train.variance1}
+        variance: ${algorithm.variance}
+      reward: ${reward}
+      strength: ${algorithm.reward_strength}
+      num_samples: ${metrics.num_samples}
+      seed: 12346
+      time_min: 0.001
+      projections: ${metrics.projections}
+      output_dir: ${output_dir}

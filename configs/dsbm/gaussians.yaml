@@ -1,0 +1,43 @@
+# @package _global_
+defaults:
+- base
+- /data@data: gaussians
+- _self_
+seed: 42
+threads: 4
+model:
+  dimension: 1
+algorithm:
+  steps_per_projection: 3000
+  batch_size: 1024
+  coupling_size: 65536
+  coupling_sde_steps: 512
+  validation_sde_steps: 1024
+  ema_decay: 0.999
+optimizer:
+  learning_rate: 0.0001
+metrics:
+  projections: 256
+training:
+  cycles: 100
+  accelerator: auto
+  log_every_n_steps: 50
+callbacks:
+  gaussian_evaluation:
+    _target_: dsbm_pretrain.callbacks.GaussianEvaluation
+    num_samples: ${data.validation.num_samples}
+    time_min: ${algorithm.time_min}
+    seed: 12345
+    projections: ${metrics.projections}
+    output_dir: ${output_dir}
+    bridge:
+      _target_: dsbm_pretrain.datasets.gaussians.data_utils.GaussianBridge
+      mean0: ${data.train.mean0}
+      variance0: ${data.train.variance0}
+      mean1: ${data.train.mean1}
+      variance1: ${data.train.variance1}
+      variance: ${algorithm.variance}
+output_dir: outputs/${data.name}/seed_${seed}/${now:%Y-%m-%d_%H-%M-%S-%f}
+data:
+  dataloader:
+    _target_: dsbm_pretrain.datasets.gaussians.dataset.build_dataloader

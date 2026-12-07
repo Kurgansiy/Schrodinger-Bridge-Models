@@ -1,0 +1,14 @@
+{
+  "source": "dsbm-pretrain, original Brownian DSBM baseline",
+  "files": {
+    "data/swiss_train.npz": "b2331a4e66459f189f9a0e97909ac2b6cc85e3faab2f550b68d555f902fafb3a",
+    "data/swiss_validation.npz": "f07ea7d9134bea9b73f29dde2c4053d92b0638a2414e69ca27c65f03f4be8774",
+    "data/color_train.npz": "557896030c2375af72f617d41df3f6c3401ac343e6d76ffecd73c9fb964a5538",
+    "data/color_validation.npz": "7b1cd1b79bdabb990b54d19976a8486d172e3a5285e53b92b9de8355863f81c0",
+    "data/colored_splits.npz": "a62f10e85cc0d160daf1f0ab3d17ee1d3303e86c600408149bc1eb03a14f76d6",
+    "data/color_assets/shape_autoencoder.pt": "6278cc65eac7ca351446f279b3f81d10c124d5d11f509fe44c53ef893f2cfba9",
+    "data/color_assets/whitening.json": "0863de6b269cf56e6a67e1fc0258f31417fa1b06318a9639d4b8379e212fd9b8",
+    "pretrained/swiss_roll.pt": "8b7950ea117a7ce99bbdc0d34d6d92736a61b52fa869bbd100c7d6cbe673ff60",
+    "pretrained/colored_mnist.pt": "f3e3456712dcdfb485527040a99772081e55db6719d04640fa01ca839751a540"
+  }
+}

@@ -1,0 +1,8 @@
+name: swiss_roll
+color_assets: null
+train:
+  _target_: dsbm_pretrain.datasets.swiss_roll.dataset.build_dataset
+  path: ${hydra:runtime.cwd}/data/swiss_train.npz
+validation:
+  _target_: ${data.train._target_}
+  path: ${hydra:runtime.cwd}/data/swiss_validation.npz

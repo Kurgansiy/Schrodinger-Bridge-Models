@@ -1,0 +1,4 @@
+# Compatibility alias for existing commands.
+defaults:
+- dsbm/colored_mnist
+- _self_
