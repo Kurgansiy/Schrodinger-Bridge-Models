@@ -58,3 +58,24 @@ uv run --no-project --python 3.12 --with torch --with numpy -m posttraining.swis
 ```
 
 The export command retrains seed 1, reloads each zipped controller and checks its generated endpoints against the saved cycle-24 samples (absolute and relative tolerances 1e-5).
+
+## Swiss Roll geometry across 100 training seeds
+
+Each evaluation uses the same 1,024 held-out source points, one generated endpoint per source, and 1,024 unweighted target points. For each direction we average the Euclidean distance to the nearest point in the other set. Lower values indicate closer alignment. The pretrained bridge scores 0.06641 (endpoint to target) and 0.04223 (target to endpoint).
+
+| Cycle | Direction | TSBM | cLV | cTB |
+|---:|---|---:|---:|---:|
+| 6 | Endpoint → target | 0.07077 | 0.07064 | 0.07046 |
+| 6 | Target → endpoint | 0.05292 | 0.05322 | 0.05360 |
+| 12 | Endpoint → target | 0.07067 | 0.07093 | 0.07078 |
+| 12 | Target → endpoint | 0.05270 | 0.05374 | 0.05385 |
+| 24 | Endpoint → target | 0.07073 | 0.07143 | 0.07109 |
+| 24 | Target → endpoint | 0.05320 | 0.05488 | 0.05431 |
+
+At cycle 24, TSBM has the lowest mean distance in both directions. All four cycle-24 comparisons with cLV and cTB remain significant at 0.05 after Holm correction across the 12 paired tests. The reward shifts mass to the right, so coverage of the unweighted target measures a different property from agreement with the reward-tilted distribution.
+
+![Mean distances and 5th–95th percentiles](results/swiss_geometry100/geometry.png)
+
+![Paired differences with pointwise 95% confidence intervals](results/swiss_geometry100/contrasts.png)
+
+[Per-seed distances](results/swiss_geometry100/distances.csv) · [Summary statistics](results/swiss_geometry100/distance_summary.csv) · [Paired tests](results/swiss_geometry100/paired_tests.csv)
