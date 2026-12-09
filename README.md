@@ -357,3 +357,124 @@ DSBM сэмплируется с seed 12345 и 30 шагами Euler–Maruyama,
 uv run python scripts/plot_readme_results.py
 ```
 
+## Интеграция D2E-TSBM: cLV/cTB + Backward MLE
+
+Ветка `integration` основана на `master` (`b3bf538`); conditional objectives
+и residual-сети перенесены из `mdavydov` (`2ca41b2`) в `src/d2e_tsbm/`.
+Математический источник — [project_specification.md](project_specification.md).
+[Отчёт об интеграции](docs/integration_report.md) описывает архитектуру,
+расхождения исходных реализаций, ограничения и результаты проверок.
+Исходные [Swiss Roll эксперименты](posttraining/README.md), их чекпойнты,
+`pretrained/`, `data/` и `figures/` сохранены без изменения содержимого.
+
+Установка и проверки из корня репозитория:
+
+```bash
+uv sync --frozen
+uv run pytest tests -q
+uv run python scripts/smoke_posttraining.py
+```
+
+Smoke-script выполняет по две короткие CPU-стадии **TSBM, cLV, cTB** на
+сохранённом Swiss Roll checkpoint, проверяет обе фазы, validation и чекпойнты.
+Для cLV/cTB дополнительно выполняется resume до третьей стадии.
+Логи и `summary.json` сохраняются в новом `outputs/integration_smoke/<timestamp>/`.
+Это проверка работоспособности, а не качества сходимости.
+
+### Обучение на Swiss Roll
+
+```bash
+# TSBM: Adjoint Matching + Corrector Matching, on-policy настройки.
+uv run python scripts/train_tsbm.py --config-name tsbm/swiss_roll \
+  algorithm.replay_refresh=1 algorithm.ema_decay=null
+
+# D2E: conditional Log-Variance + Backward MLE (K=4).
+uv run python scripts/train_d2e_tsbm.py --config-name d2e_tsbm/swiss_roll
+
+# D2E: conditional Trajectory Balance + Backward MLE (K=1).
+uv run python scripts/train_d2e_tsbm.py --config-name d2e_tsbm/swiss_roll \
+  algorithm.method=ctb algorithm.group_size=1
+```
+
+`algorithm.beta` — температура из спецификации; общий evaluator использует
+`reward_strength = 1 / beta`, вычисляемый trainer. Для D2E задавайте `beta`,
+а не `reward_strength`. `algorithm.stages` задаёт число IPF-циклов;
+`forward_steps` и `backward_steps` — число optimizer updates каждой фазы.
+В cLV `batch_size` и `replay_size` считаются в **группах исходных точек**;
+каждая группа содержит `group_size >= 2` независимых траекторий с одним `x0`.
+В backward-фазе `batch_size` считается в траекториях.
+
+`behavior=current replay_refresh=1` генерирует новые on-policy группы для
+каждого forward update. При `replay_refresh>1` сохранённые группы становятся
+off-policy после первого обновления; это разрешено cLV/cTB objectives.
+`behavior=reference` использует предобученный forward process.
+Backward MLE всегда использует **новые траектории текущего controller после
+forward-фазы**, независимо от behavior. Эти траектории можно повторно использовать
+внутри backward-фазы, пока forward model фиксирована. EMA в D2E отключена.
+Новые exploration-стратегии, GRPO и learnable diffusion не добавлены.
+
+### Colored MNIST и Gaussians
+
+```bash
+uv run python scripts/train_d2e_tsbm.py --config-name d2e_tsbm/colored_mnist \
+  algorithm.method=ctb algorithm.group_size=1 \
+  tsbm/reward@reward=thick_stroke
+
+# После DSBM pretraining укажите фактический Gaussian checkpoint.
+uv run python scripts/train_d2e_tsbm.py --config-name d2e_tsbm/gaussians \
+  reference.checkpoint=/absolute/path/to/checkpoints/best.ckpt
+```
+
+Colored MNIST использует существующие 10D латенты, decoder, rewards и
+покоординатную дисперсию `[3, ..., 3, 0.02, 0.02]`. В Gaussian-конфиге
+нет фиктивного предобученного checkpoint: его нужно получить существующим
+`scripts/train_dsbm.py --config-name dsbm/gaussians` и передать явно.
+В D2E переиспользуются общие метрики `TSBMEvaluation` (reward, SW2²,
+control energy, ESS); Gaussian-specific corrector-метрики TSBM к D2E не подключены.
+
+### Чекпойнты и восстановление
+
+Нативный `checkpoints/last.ckpt` содержит controller, reversal, partition для
+cTB, frozen reference weights, оба optimizer states и конфигурацию.
+Возобновление поддерживается на границе завершённого IPF-цикла:
+
+```bash
+uv run python scripts/train_d2e_tsbm.py --config-name d2e_tsbm/swiss_roll \
+  algorithm.stages=40 training.resume=/absolute/path/to/checkpoints/last.ckpt
+```
+
+Используйте те же method, reward, beta, variance и параметры фаз, что в исходном
+запуске. Новый output directory по умолчанию защищает предыдущие результаты.
+Inference не требует исходного pretrained-файла:
+
+```python
+import torch
+from d2e_tsbm.checkpoints import load_model
+from tsbm.sampling import sample_paths
+
+model = load_model("/absolute/path/to/checkpoints/last.ckpt")
+# x0: tensor [batch, dimension] в том же пространстве данных, что при обучении.
+paths, times = sample_paths(model.controller.model, x0, model.variance, 64,
+                           torch.Generator().manual_seed(42))
+```
+
+**Не смешивайте разные pretrained reference checkpoints.**
+`pretrained/swiss_roll.pt` из `master` — cycle 2, а опубликованные residual-сети
+`mdavydov` требуют cycle 8 из исходного архива. Формат `archive.zip::member.pt`
+позволяет загрузить его без распаковки и перезаписи файлов:
+
+```bash
+uv run python scripts/train_d2e_tsbm.py --config-name d2e_tsbm/swiss_roll \
+  'reference.checkpoint=DSBM_Brownian_SwissRoll_ColorMNIST.zip::dsbm_brownian_baseline/results/swiss/cycle_8.pt' \
+  training.warm_start=posttraining/results/swiss_clouds24/swiss_cycle24_seed1.zip
+```
+
+Для cTB добавьте `algorithm.method=ctb algorithm.group_size=1`.
+`warm_start` читает legacy residual weights; optimizer states в этих экспортных
+файлах отсутствуют. Это новый запуск, не точное продолжение старого optimizer.
+Нативный `resume` и legacy `warm_start` взаимоисключающие.
+
+Существующий Colored MNIST TSBM-конфиг использует EMA и replay между обновлениями:
+он сохранён для воспроизводимости результатов, но не является строго on-policy
+AM из спецификации. Для on-policy проверки задавайте
+`algorithm.replay_refresh=1 algorithm.ema_decay=null`.

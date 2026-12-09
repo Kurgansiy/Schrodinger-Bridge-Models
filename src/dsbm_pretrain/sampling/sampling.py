@@ -1,8 +1,10 @@
 """Euler–Maruyama integration and inference checkpoint loading."""
 
+import io
 import math
 from os import PathLike
 from typing import Any
+from zipfile import ZipFile
 
 import torch
 from torch import Tensor, nn
@@ -88,6 +90,18 @@ def draw(
     return samples.reshape(len(queries), draws, -1)
 
 
+def read_checkpoint(checkpoint: str | PathLike[str]) -> dict[str, Any]:
+    """Read a checkpoint or ``archive.zip::member.pt`` without extracting it."""
+    path = str(checkpoint)
+    if "::" in path:
+        archive, member = path.split("::", 1)
+        with ZipFile(archive) as zipped:
+            return torch.load(
+                io.BytesIO(zipped.read(member)), weights_only=True, map_location="cpu",
+            )
+    return torch.load(checkpoint, weights_only=True, map_location="cpu")
+
+
 def load_weights(
     model: nn.Module,
     checkpoint: str | PathLike[str],
@@ -101,17 +115,21 @@ def load_weights(
     """
     if direction not in ("f", "b"):
         raise ValueError(direction)
-    state = torch.load(checkpoint, weights_only=True, map_location="cpu")
+    state = read_checkpoint(checkpoint)
     model.load_state_dict(_direction_weights(state, direction, use_ema), strict=True)
     metadata = {key: state[key] for key in ("config", "model_config") if key in state}
     if "config" not in metadata and "config" in state.get("dsbm", {}):
         metadata["config"] = state["dsbm"]["config"]
+    if "config" not in metadata and "config" in state.get("hyper_parameters", {}):
+        metadata["config"] = state["hyper_parameters"]["config"]
     return metadata
 
 
 def _direction_weights(state: dict[str, Any], direction: str, use_ema: bool) -> dict:
     if "state_dict" in state:
         prefix = f"{'ema' if use_ema else 'models'}.{direction}."
+        if use_ema and not any(key.startswith(prefix) for key in state["state_dict"]):
+            prefix = f"models.{direction}."
         return {
             key.removeprefix(prefix): value
             for key, value in state["state_dict"].items()

@@ -1,0 +1,12 @@
+# @package _global_
+defaults:
+- base
+- /data@data: swiss_roll
+- /tsbm/reward@reward: linear
+- _self_
+reference:
+  checkpoint: pretrained/swiss_roll.pt
+model:
+  dimension: 2
+algorithm:
+  variance: [1.0, 1.0]

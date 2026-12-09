@@ -1,0 +1,54 @@
+{
+  "origin/master": {
+    "commit": "b3bf5382220a3ad363805893c0c001be6dd12531",
+    "files": {
+      "data/color_assets/shape_autoencoder.pt": "6278cc65eac7ca351446f279b3f81d10c124d5d11f509fe44c53ef893f2cfba9",
+      "data/color_assets/whitening.json": "0863de6b269cf56e6a67e1fc0258f31417fa1b06318a9639d4b8379e212fd9b8",
+      "data/color_train.npz": "557896030c2375af72f617d41df3f6c3401ac343e6d76ffecd73c9fb964a5538",
+      "data/color_validation.npz": "7b1cd1b79bdabb990b54d19976a8486d172e3a5285e53b92b9de8355863f81c0",
+      "data/colored_splits.npz": "a62f10e85cc0d160daf1f0ab3d17ee1d3303e86c600408149bc1eb03a14f76d6",
+      "data/provenance.json": "cc9187fc60de88715328d8f85e77728219c2f531a4c61a59471b863b57a00b15",
+      "data/swiss_train.npz": "b2331a4e66459f189f9a0e97909ac2b6cc85e3faab2f550b68d555f902fafb3a",
+      "data/swiss_validation.npz": "f07ea7d9134bea9b73f29dde2c4053d92b0638a2414e69ca27c65f03f4be8774",
+      "figures/dsbm_coupling_convergence.png": "90ab2a470dd72110ceddd67928106054b73f0ed1f21a05400d0e14717ba3098b",
+      "figures/dsbm_drift_convergence.png": "57426111233631baa0c0bb24e72ba06aeb680bf197d631476ed9661d421365df",
+      "figures/sampling_summary.json": "8a40a7b9cb5828ef86fb3d48b8cb43a860f398b891a0ac698badbbd8377ed4d4",
+      "figures/tsbm_thick_stroke_samples.png": "fa5ab8552de59eb52d34084405895332a4218038e7d0c58c1f9af14bdf8cd135",
+      "figures/tsbm_training.png": "75a44d4ab1b10d6a2f012d438c551e61b9cf68c247d7646be1e05ff065125f73",
+      "pretrained/colored_mnist.pt": "f3e3456712dcdfb485527040a99772081e55db6719d04640fa01ca839751a540",
+      "pretrained/swiss_roll.pt": "8b7950ea117a7ce99bbdc0d34d6d92736a61b52fa869bbd100c7d6cbe673ff60"
+    }
+  },
+  "origin/mdavydov": {
+    "commit": "2ca41b2367884548f0c4ff48a965be66647226b3",
+    "files": {
+      "DSBM_Brownian_SwissRoll_ColorMNIST.zip": "1d243078ffc630c6344428b40f87f5fdfcaff192deadb0d8b07d7a4e215ac383",
+      "posttraining/README.md": "4aae4bb6edf8c14dc49396d6dfb24cede7b9f95dc3860ef01986dbe8882233c6",
+      "posttraining/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "posttraining/core.py": "aad2812706cbc374421dc6243c90f02a4e12bf3f6657f5df536df7b1994fbff4",
+      "posttraining/results/swiss_clouds24/TSBM_1_24.npy": "0872853e0923da5c918931a534a4fa47aa1f8cf4ff3b0e1d8f8bd7c0794298f0",
+      "posttraining/results/swiss_clouds24/baseline.npy": "43a93d9688c072786f1828b78fcc8a0a801885882feeff39bf862bee98cd426e",
+      "posttraining/results/swiss_clouds24/cLV_1_24.npy": "901e29d29af666672b4ee97c642ec8cb0a044bdeaa2be51661569a1a8eee6e00",
+      "posttraining/results/swiss_clouds24/cTB_1_24.npy": "4deadb384b6b93684744ca538365cd07c6e9e2eee0bcfbbf8a48c8966d686c97",
+      "posttraining/results/swiss_clouds24/final.png": "125ff492efb28f3762a844c904aee4322bab7808eb7738a00af97489da3be82a",
+      "posttraining/results/swiss_clouds24/starts.npy": "d20a47e10107f6e03fafca4a91154097d90f0cf62b4bc77940f559c6721ec10b",
+      "posttraining/results/swiss_clouds24/swiss_cycle24_seed1.zip": "b014bce3ca9448d8d7e790b2eec48f7e2568c6c4a0b89da01f539e5cc0723faf",
+      "posttraining/results/swiss_cycle8_100/learning.png": "79cc8dfd1f2694614a70f6df5d452136eaf8d812952441e10ed46be5e5a2b60a",
+      "posttraining/results/swiss_cycle8_100/learning_overlay.png": "4eb1e0b098467961e7ed7365c687c183686779c79e884552ccdc8f4b9aaa2e7a",
+      "posttraining/results/swiss_cycle8_100/paired.png": "e7e876c415c9b060d0f359f119160bbb31c32d99ef972fe4db26246d66f30bb4",
+      "posttraining/results/swiss_cycle8_100/reference.json": "cdcfd63d8be0ad3afba7f9a14cdfd6a18b0665cd6389b2a1c241a64ceff97dd0",
+      "posttraining/results/swiss_cycle8_100/runs.csv": "e022f6d1d5d9622903e77cbcb3ae69b7ab197d4c7426251b203f7eb7f4eea50c",
+      "posttraining/results/swiss_cycle8_100/summary.csv": "708596e22c7995bd42991dcd8ffbb1457a967610df0a4013efb18531ea64977b",
+      "posttraining/results/swiss_geometry100/contrasts.png": "7d418d5b83ce9986babb114576ccbe0989176464d62ccabbb604a0b9833fe36e",
+      "posttraining/results/swiss_geometry100/distance_summary.csv": "9d2e97a5a60adebec1024377534c1160585c18e2243c6da57a28c9512e273ccd",
+      "posttraining/results/swiss_geometry100/distances.csv": "f2cddbc0c439c0f76efd9c0557581f999fadcf4a5d094bf765141ef1b73e60a1",
+      "posttraining/results/swiss_geometry100/geometry.png": "9f7277d2b036830f28aff7ce3609ccc56cd93ff23d442ca66b98cc55672ed459",
+      "posttraining/results/swiss_geometry100/paired_tests.csv": "f224eb941f52f1ff40618aed86191b0a028e668a8ec2feb3972781daf07a359b",
+      "posttraining/swiss.py": "244593447e89848130bc50422c10ef6f6d85b9aba1634cb4ee79a9fd14cf4632",
+      "posttraining/swiss_100_plot.py": "c8cdf4316519ecf5dbef112bf7af5a06a9f1e18557d71bd7f22e4044b2b197ed",
+      "posttraining/swiss_density.py": "c6a38cde5ea5a8509fc8b2cf847766a3d327fc68e6182a62d3bc76ff00186a53",
+      "posttraining/swiss_export.py": "d2481d396ddd3b98c6cb6734bc89beeaa37227bd779b22c070720fc26dcf8e6a",
+      "posttraining/swiss_multiseed.py": "55218da5c989e4faa4361e579a9a07c983b23b07101edc3c90abc53a2f134c6e"
+    }
+  }
+}
