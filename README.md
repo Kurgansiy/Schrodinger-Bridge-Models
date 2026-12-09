@@ -478,3 +478,17 @@ uv run python scripts/train_d2e_tsbm.py --config-name d2e_tsbm/swiss_roll \
 он сохранён для воспроизводимости результатов, но не является строго on-policy
 AM из спецификации. Для on-policy проверки задавайте
 `algorithm.replay_refresh=1 algorithm.ema_decay=null`.
+
+## Pixel-space MNIST reference pretraining
+
+Train an unpaired digit **3 → 2** reference bridge directly on grayscale 28×28
+pixels, with a lightweight time-conditioned U-Net and the existing DSBM trainer:
+
+```bash
+python scripts/train_dsbm.py --config-name dsbm/pixel_mnist training.accelerator=gpu
+```
+
+See [pixel MNIST documentation](docs/pixel_mnist.md) for reproducible preparation,
+CPU smoke settings, architecture selection, inference loading, resume and the
+[one-GPU, 30-minute HSE SLURM test script](scripts/slurm/pixel_mnist_test.sbatch).
+This extension adds only reference pretraining; no decoder or reward is used.

@@ -19,3 +19,4 @@ outputs/
 
 # Read-only local migration reference (not a package dependency)
 /dsbm-pretrain/
+/data/pixel_mnist/

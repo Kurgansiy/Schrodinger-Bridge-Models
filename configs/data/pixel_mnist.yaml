@@ -1,0 +1,17 @@
+name: pixel_mnist
+train:
+  _target_: dsbm_pretrain.datasets.pixel_mnist.dataset.PixelMNIST
+  root: ${hydra:runtime.cwd}/data/pixel_mnist
+  split: train
+  download: true
+  limit: null
+  seed: 42
+validation:
+  _target_: ${data.train._target_}
+  root: ${data.train.root}
+  split: validation
+  download: ${data.train.download}
+  limit: 256
+  seed: 12344
+dataloader:
+  _target_: dsbm_pretrain.datasets.pixel_mnist.dataset.build_dataloader

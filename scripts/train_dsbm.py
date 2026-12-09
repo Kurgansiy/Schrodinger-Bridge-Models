@@ -13,7 +13,7 @@ from lightning.pytorch.loggers import CSVLogger, TensorBoardLogger
 from omegaconf import DictConfig, OmegaConf
 
 from dsbm_pretrain.metrics import sliced_w2_squared
-from dsbm_pretrain.modules.drift import DriftNet
+from dsbm_pretrain.modules.factory import build_drift
 from dsbm_pretrain.objectives import regression_loss
 from dsbm_pretrain.sampling.sampling import export_weights, sample_sde
 from dsbm_pretrain.trainer import DSBMConfig, DSBMTrainer
@@ -53,7 +53,7 @@ def build_dsbm_module(
     )
 
     models = {
-        direction: DriftNet(**config["model"])
+        direction: build_drift(**config["model"])
         for direction in ("f", "b")
     }
 
