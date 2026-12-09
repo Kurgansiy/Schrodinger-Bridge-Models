@@ -1,0 +1,19 @@
+{
+  "run": "outputs/tsbm/colored_mnist/seed_42/2026-12-07_21-20-51-634038",
+  "reference_checkpoint": "pretrained/colored_mnist.pt",
+  "tsbm_samples": "outputs/tsbm/colored_mnist/seed_42/2026-12-07_21-20-51-634038/samples/stage_0100.pt",
+  "config_checkpoint_epoch": 0,
+  "stage": 100,
+  "sampling_seed": 12345,
+  "samples": 256,
+  "sde_steps": 30,
+  "reward_strength": 1000.0,
+  "dsbm": {
+    "mean_width": 5.710336685180664,
+    "mean_reward": -2.481235980987549
+  },
+  "tsbm": {
+    "mean_width": 6.9788312911987305,
+    "mean_reward": -0.020140398293733597
+  }
+}

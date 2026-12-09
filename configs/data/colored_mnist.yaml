@@ -1,0 +1,8 @@
+name: colored_mnist
+color_assets: data/color_assets
+train:
+  _target_: dsbm_pretrain.datasets.colored_mnist.dataset.build_dataset
+  path: ${hydra:runtime.cwd}/data/color_train.npz
+validation:
+  _target_: ${data.train._target_}
+  path: ${hydra:runtime.cwd}/data/color_validation.npz

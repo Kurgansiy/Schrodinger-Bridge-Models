@@ -1,0 +1,48 @@
+# @package _global_
+seed: 42
+model:
+  width: 128
+  residual_width: 48
+algorithm:
+  method: clv
+  stages: 20
+  forward_steps: 80
+  backward_steps: 100
+  batch_size: 32  # source groups in the forward phase; paths in backward phase
+  group_size: 4
+  replay_size: 512  # complete source groups
+  replay_refresh: 40  # >1 reuses stored paths off-policy
+  backward_size: 2048
+  sde_steps: 64
+  variance: 1.0
+  beta: 1.0
+  reward_strength: 1.0  # derived as 1/beta by trainer for shared evaluation
+  behavior: current  # current or reference; no exploration modifications
+  ema_decay: null
+  gradient_clip: 10.0
+optimizer:
+  controller:
+    _target_: torch.optim.Adam
+    lr: 0.002
+  backward:
+    _target_: torch.optim.Adam
+    lr: 0.002
+metrics:
+  num_samples: 1024
+  sde_steps: 256
+  seed: 12345
+  projections: 128
+training:
+  accelerator: cpu
+  precision: 32-true
+  resume: null
+  warm_start: null
+callbacks:
+  evaluation:
+    _target_: tsbm.callbacks.TSBMEvaluation
+output_dir: outputs/d2e_tsbm/${algorithm.method}/${data.name}/seed_${seed}/${now:%Y-%m-%d_%H-%M-%S-%f}
+hydra:
+  run:
+    dir: ${output_dir}
+  job:
+    chdir: false

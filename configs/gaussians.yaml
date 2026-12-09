@@ -1,0 +1,4 @@
+# Compatibility alias for existing commands.
+defaults:
+- dsbm/gaussians
+- _self_

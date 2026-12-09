@@ -1,0 +1,2 @@
+_target_: tsbm.rewards.LinearReward
+alpha: 0.5

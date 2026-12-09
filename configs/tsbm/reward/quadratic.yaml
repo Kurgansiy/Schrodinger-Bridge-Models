@@ -1,0 +1,3 @@
+_target_: tsbm.rewards.QuadraticReward
+alpha: 0.5
+target: 5.0

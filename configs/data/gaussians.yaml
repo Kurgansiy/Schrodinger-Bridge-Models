@@ -1,0 +1,17 @@
+name: gaussians
+train:
+  _target_: dsbm_pretrain.datasets.gaussians.dataset.build_dataset
+  mean0: 0.0
+  variance0: 1.0
+  mean1: 3.0
+  variance1: 4.0
+  num_samples: 262144
+  seed: 42
+validation:
+  _target_: ${data.train._target_}
+  mean0: ${data.train.mean0}
+  variance0: ${data.train.variance0}
+  mean1: ${data.train.mean1}
+  variance1: ${data.train.variance1}
+  num_samples: 32768
+  seed: 12344

@@ -1,0 +1,45 @@
+# @package _global_
+# Damping and final-noise options are absent: the current trainer does not consume them.
+defaults:
+- base
+- /data@data: colored_mnist
+- reward@reward: red_chroma
+- _self_
+reference:
+  checkpoint: pretrained/colored_mnist.pt
+model:
+  dimension: 10
+algorithm:
+  stages: 100
+  batch_size: 32
+  replay_size: 512
+  replay_refresh: 50
+  sde_steps: 30
+  variance:
+  - 3.0
+  - 3.0
+  - 3.0
+  - 3.0
+  - 3.0
+  - 3.0
+  - 3.0
+  - 3.0
+  - 0.02
+  - 0.02
+  reward_strength: 1000.0
+  ema_decay: 0.99
+optimizer:
+  controller:
+    lr: 1.0e-05
+  corrector:
+    lr: 1.0e-05
+metrics:
+  num_samples: 256
+  sde_steps: 30
+callbacks:
+  evaluation:
+    source_decoder:
+      _target_: dsbm_pretrain.datasets.colored_mnist.decoder.LatentDecoder
+      assets: ${data.color_assets}
+      domain: 0
+    target_decoder: ${reward.decoder}

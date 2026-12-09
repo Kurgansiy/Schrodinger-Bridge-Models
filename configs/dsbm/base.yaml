@@ -1,0 +1,35 @@
+# @package _global_
+# Shared DSBM defaults; experiment files preserve the original settings.
+seed: 99000
+threads: 1
+model:
+  width: 128
+algorithm:
+  variance: 1.0
+  time_min: 0.001
+  steps_per_projection: 1500
+  batch_size: 128
+  coupling_size: 4096
+  coupling_sde_steps: 64
+  validation_sde_steps: 128
+  ema_decay: 0.99
+  gradient_clip: 10.0
+optimizer:
+  learning_rate: 0.001
+metrics:
+  projections: 128
+  seed: 98000
+training:
+  cycles: 8
+  accelerator: cpu
+  devices: 1
+  precision: 32-true
+  resume: null
+  progress_bar: true
+  log_every_n_steps: 1
+output_dir: outputs/${data.name}/${now:%Y-%m-%d_%H-%M-%S-%f}
+hydra:
+  run:
+    dir: ${output_dir}
+  job:
+    chdir: false

@@ -1,0 +1,24 @@
+# @package _global_
+defaults:
+- base
+- /data@data: swiss_roll
+- _self_
+model:
+  dimension: 2
+algorithm:
+  variance:
+  - 1.0
+  - 1.0
+sampling:
+  checkpoint: pretrained/swiss_roll.pt
+  input_path: ${data.validation.path}
+  direction: f
+  queries: 8
+  draws: 8
+  steps: 256
+  seed: 107000
+  save_trajectories: true
+  decode_rgb: false
+data:
+  dataloader:
+    _target_: dsbm_pretrain.datasets.swiss_roll.dataset.build_dataloader

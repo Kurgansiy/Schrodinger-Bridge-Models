@@ -1,0 +1,31 @@
+# @package _global_
+defaults:
+- base
+- /data@data: colored_mnist
+- /tsbm/reward@reward: red_chroma
+- _self_
+reference:
+  checkpoint: pretrained/colored_mnist.pt
+model:
+  dimension: 10
+algorithm:
+  variance: [3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 0.02, 0.02]
+  beta: 0.001
+  batch_size: 8
+  replay_size: 128
+  sde_steps: 30
+optimizer:
+  controller:
+    lr: 1.0e-5
+  backward:
+    lr: 1.0e-5
+metrics:
+  num_samples: 256
+  sde_steps: 30
+callbacks:
+  evaluation:
+    source_decoder:
+      _target_: dsbm_pretrain.datasets.colored_mnist.decoder.LatentDecoder
+      assets: ${data.color_assets}
+      domain: 0
+    target_decoder: ${reward.decoder}
