@@ -9,7 +9,7 @@ description = "Diffusion Schrodinger Bridge Matching with a fixed Brownian refer
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = [
-    "torch>=2.6,<3",
+    "torch==2.7.1",
     "numpy>=1.26,<3",
     "lightning>=2.5,<3",
     "hydra-core>=1.3,<1.4",
@@ -19,6 +19,12 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.11"]
+cpu = ["torch==2.7.1"]
+cuda = ["torch==2.7.1"]
+
+[tool.uv]
+default-groups = ["dev", "cuda"]
+conflicts = [[{ group = "cpu" }, { group = "cuda" }]]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -34,9 +40,17 @@ line-length = 100
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.uv.sources]
-torch = [{ index = "pytorch-cpu" }]
+torch = [
+    { index = "pytorch-cpu", group = "cpu" },
+    { index = "pytorch-cu128", group = "cuda" },
+]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
 explicit = true

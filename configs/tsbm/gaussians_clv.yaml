@@ -1,0 +1,13 @@
+# @package _global_
+
+defaults:
+  - gaussians
+  - _self_
+
+algorithm:
+  controller_objective: clv
+  trajectories_per_source: 4
+  batch_size: 32
+  replay_size: 1024
+
+output_dir: outputs/tsbm/${data.name}/clv/seed_${seed}/${now:%Y-%m-%d_%H-%M-%S-%f}

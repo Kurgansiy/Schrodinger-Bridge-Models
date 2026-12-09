@@ -3,7 +3,9 @@
 from collections.abc import Callable
 
 import torch
-from torch import Tensor
+from torch import Tensor, nn
+
+from dsbm_pretrain.dynamics import scaled_drift
 
 
 def transition_score(
@@ -79,3 +81,70 @@ def lean_adjoint(
         raise FloatingPointError("Nonfinite lean adjoints")
 
     return adjoints
+
+
+def trajectory_log_ratio(
+    model: nn.Module,
+    reference: nn.Module,
+    paths: Tensor,
+    times: Tensor,
+    variance: Tensor,
+    direction: str,
+) -> Tensor:
+    """Log-ratio of learned and reference trajectory densities.
+
+    paths: (..., steps + 1, dimension), in chronological order.
+    times: (steps + 1,), increasing from 0 to 1.
+    returns: (...,), one log-ratio per trajectory.
+    """
+    paths = paths.detach()
+    times = times.detach()
+
+    dt = times.diff().unsqueeze(-1)
+
+    if direction == "f":
+        x = paths[..., :-1, :]
+        x_next = paths[..., 1:, :]
+        t = times[:-1]
+
+    elif direction == "b":
+        x = paths[..., 1:, :]
+        x_next = paths[..., :-1, :]
+        t = times[1:]
+
+    else:
+        raise ValueError(f"Unknown direction: {direction}")
+
+    t = t.expand(x.shape[:-1]).unsqueeze(-1)
+
+    dimension = x.shape[-1]
+    flat_x = x.reshape(-1, dimension)
+    flat_t = t.reshape(-1, 1)
+
+    drift = scaled_drift(
+        model(flat_x, flat_t),
+        flat_t,
+        variance,
+        direction,
+    ).reshape_as(x)
+
+    with torch.no_grad():
+        reference_drift = scaled_drift(
+            reference(flat_x, flat_t),
+            flat_t,
+            variance,
+            direction,
+        ).reshape_as(x)
+
+    delta = x_next - x
+
+    residual = delta - drift * dt
+    reference_residual = delta - reference_drift * dt
+
+    log_ratio = (
+        (reference_residual.square() - residual.square())
+        / (2 * variance * dt)
+    )
+
+    return log_ratio.sum(dim=(-1, -2))
+

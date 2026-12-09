@@ -12,9 +12,18 @@ from torch import Tensor, nn
 from torch.utils.data import DataLoader
 
 from dsbm_pretrain.modules.ema import create_ema, update_ema
-from tsbm.dynamics import lean_adjoint, terminal_adjoint
+from tsbm.dynamics import (
+    lean_adjoint,
+    terminal_adjoint,
+    trajectory_log_ratio,
+)
 from tsbm.modules.tsbm import TSBM
-from tsbm.objectives import controller_loss, corrector_loss
+from tsbm.objectives import (
+    backward_mle_loss,
+    conditional_log_variance_loss,
+    controller_loss,
+    corrector_loss,
+)
 from tsbm.replay_buffer import ReplayBuffer
 from tsbm.sampling import sample_paths
 
@@ -37,6 +46,26 @@ class TSBMTrainer(L.LightningModule):
 
         self.config = config
         self.algorithm = config.algorithm
+
+        self.controller_objective = (
+            self.algorithm.controller_objective
+        )
+        self.trajectories_per_source = (
+            self.algorithm.trajectories_per_source
+        )
+
+        if self.controller_objective not in ("am", "clv"):
+            raise ValueError(
+                f"Unknown objective: {self.controller_objective}"
+            )
+
+        if (
+            self.controller_objective == "clv"
+            and self.trajectories_per_source < 2
+        ):
+            raise ValueError(
+                "cLV requires at least two trajectories per source"
+            )
 
         self.save_hyperparameters({
             "config": OmegaConf.to_container(
@@ -156,6 +185,7 @@ class TSBMTrainer(L.LightningModule):
     def sample_trajectories(
         self,
         count: int,
+        trajectories_per_source: int = 1,
     ) -> tuple[Tensor, Tensor]:
         model = self.sampling_model
         model.eval()
@@ -166,12 +196,26 @@ class TSBMTrainer(L.LightningModule):
             variance=model.variance,
             steps=self.algorithm.sde_steps,
             generator=self.generator,
+            trajectories_per_source=trajectories_per_source,
         )
 
     def build_replay(self) -> ReplayBuffer:
+        use_clv = self.controller_objective == "clv"
+
         paths, times = self.sample_trajectories(
             self.algorithm.replay_size,
+            trajectories_per_source=(
+                self.trajectories_per_source
+                if use_clv
+                else 1
+            ),
         )
+
+        if use_clv:
+            return ReplayBuffer(
+                paths=paths,
+                times=times,
+            )
 
         x1 = paths[:, -1]
 
@@ -193,9 +237,9 @@ class TSBMTrainer(L.LightningModule):
         )
 
         return ReplayBuffer(
-            paths,
-            adjoints,
-            times,
+            paths=paths,
+            adjoints=adjoints,
+            times=times,
         )
 
     def optimization_step(
@@ -218,6 +262,8 @@ class TSBMTrainer(L.LightningModule):
 
         optimizer.step()
 
+    # Original TSBM: Adjoint Matching.
+
     def controller_step(self, step: int) -> Tensor:
         if step % self.algorithm.replay_refresh == 0:
             self.replay = self.build_replay()
@@ -234,6 +280,8 @@ class TSBMTrainer(L.LightningModule):
             adjoint=adjoint,
             sigma=self.model.sigma,
         )
+
+    # Original TSBM: Corrector Matching.
 
     def corrector_step(self, step: int) -> Tensor:
         if step == 0:
@@ -269,15 +317,107 @@ class TSBMTrainer(L.LightningModule):
             variance=self.model.variance,
         )
 
+    # cLV: Forward optimization.
+
+    def forward_step(self, step: int) -> Tensor:
+        if step % self.algorithm.replay_refresh == 0:
+            self.replay = self.build_replay()
+
+        self.model.controller.train()
+        self.model.corrector.eval()
+
+        paths, times = self.replay.sample_paths(
+            self.algorithm.batch_size,
+            self.generator,
+        )
+
+        forward_log_ratio = trajectory_log_ratio(
+            model=self.model.controller.model,
+            reference=self.model.controller.reference,
+            paths=paths,
+            times=times,
+            variance=self.model.variance,
+            direction="f",
+        )
+
+        with torch.no_grad():
+            backward_log_ratio = trajectory_log_ratio(
+                model=self.sampling_model.corrector.model,
+                reference=self.model.corrector.reference_model,
+                paths=paths,
+                times=times,
+                variance=self.model.variance,
+                direction="b",
+            )
+
+            endpoints = paths[..., -1, :]
+
+            rewards = self.reward(
+                endpoints.reshape(
+                    -1,
+                    endpoints.shape[-1],
+                ),
+            ).reshape(paths.shape[:2])
+
+        return conditional_log_variance_loss(
+            forward_log_ratio=forward_log_ratio,
+            backward_log_ratio=backward_log_ratio,
+            reward=rewards,
+            reward_strength=self.algorithm.reward_strength,
+        )
+
+    # cLV: Backward maximum likelihood.
+
+    def backward_step(self, step: int) -> Tensor:
+        if step == 0:
+            self.replay = None
+
+            paths, times = self.sample_trajectories(
+                self.algorithm.corrector_size,
+            )
+
+            self.replay = ReplayBuffer(
+                paths=paths,
+                times=times,
+            )
+
+        self.model.controller.eval()
+        self.model.corrector.train()
+
+        paths, times = self.replay.sample_paths(
+            self.algorithm.batch_size,
+            self.generator,
+        )
+
+        backward_log_ratio = trajectory_log_ratio(
+            model=self.model.corrector.model,
+            reference=self.model.corrector.reference_model,
+            paths=paths,
+            times=times,
+            variance=self.model.variance,
+            direction="b",
+        )
+
+        return backward_mle_loss(backward_log_ratio)
+
+    # Shared alternating optimization.
+
     def training_step(self, batch, batch_idx):
-        controller_optimizer, corrector_optimizer = self.optimizers()
+        forward_optimizer, backward_optimizer = self.optimizers()
+
+        use_clv = self.controller_objective == "clv"
 
         if batch_idx < self.algorithm.controller_steps:
-            loss = self.controller_step(batch_idx)
+            if use_clv:
+                loss = self.forward_step(batch_idx)
+                name = "train/forward_loss"
+            else:
+                loss = self.controller_step(batch_idx)
+                name = "train/controller_loss"
 
             self.optimization_step(
                 loss,
-                controller_optimizer,
+                forward_optimizer,
             )
 
             if self.ema is not None:
@@ -287,16 +427,19 @@ class TSBMTrainer(L.LightningModule):
                     self.algorithm.ema_decay,
                 )
 
-            name = "train/controller_loss"
-
         else:
             step = batch_idx - self.algorithm.controller_steps
 
-            loss = self.corrector_step(step)
+            if use_clv:
+                loss = self.backward_step(step)
+                name = "train/backward_loss"
+            else:
+                loss = self.corrector_step(step)
+                name = "train/corrector_loss"
 
             self.optimization_step(
                 loss,
-                corrector_optimizer,
+                backward_optimizer,
             )
 
             if self.ema is not None:
@@ -306,10 +449,8 @@ class TSBMTrainer(L.LightningModule):
                     self.algorithm.ema_decay,
                 )
 
-            name = "train/corrector_loss"
-
         self.log(
-            name,
+            f"{self.config.data.name}_train/{name.rsplit('/', 1)[-1]}",
             loss.detach(),
             on_step=False,
             on_epoch=True,
@@ -341,13 +482,9 @@ class TSBMTrainer(L.LightningModule):
 
         checkpoint = ModelCheckpoint(
             dirpath=output / "checkpoints",
-            filename="best",
-            monitor="val/f_sw2_squared",
-            mode="min",
-            save_top_k=1,
+            save_top_k=0,
             save_last=True,
             save_on_train_epoch_end=False,
-            enable_version_counter=False,
         )
 
         trainer = L.Trainer(

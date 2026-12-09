@@ -21,7 +21,7 @@ metrics:
   seed: 98000
 training:
   cycles: 8
-  accelerator: cpu
+  accelerator: cuda
   devices: 1
   precision: 32-true
   resume: null

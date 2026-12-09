@@ -1,14 +1,44 @@
 # @package _global_
 # Training always starts from neural DSBM; the Gaussian solution is evaluation only.
+
 defaults:
-- base
-- /data@data: gaussians
-- reward@reward: linear
-- _self_
+  - base
+  - /data@data: gaussians
+  - reward@reward: linear
+  - _self_
+
 reference:
-  checkpoint: outputs/gaussians/seed_42/2026-12-07_18-09-59-543492/checkpoints/best.ckpt
+  checkpoint: pretrained/gaussians.ckpt
+
 model:
   dimension: 1
+
+algorithm:
+  controller_objective: am
+  trajectories_per_source: 4
+
+  stages: 200
+  batch_size: 128
+  replay_size: 4096
+  replay_refresh: 50
+  corrector_size: 4096
+  controller_steps: 1000
+  corrector_steps: 100
+  sde_steps: 30
+  variance: 1.0
+  reward_strength: 1.0
+  ema_decay: 0.99
+
+optimizer:
+  controller:
+    lr: 1.0e-05
+  corrector:
+    lr: 1.0e-06
+
+metrics:
+  num_samples: 32768
+  sde_steps: 128
+
 callbacks:
   evaluation:
     analytical:

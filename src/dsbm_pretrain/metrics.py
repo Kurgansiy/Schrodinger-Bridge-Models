@@ -200,3 +200,12 @@ def bias_variance(
         "bias_squared_corrected": float(corrected_bias_squared),
         "variance": float(variance),
     }
+
+def relative_mse(
+    prediction: Tensor,
+    target: Tensor,
+) -> float:
+    error = (prediction - target).square().mean()
+    scale = target.square().mean().clamp_min(1e-12)
+
+    return (error / scale).item()

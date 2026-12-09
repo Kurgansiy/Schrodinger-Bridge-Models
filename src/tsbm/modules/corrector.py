@@ -1,11 +1,11 @@
-"""Terminal corrector initialized from a pretrained backward drift."""
+"""Backward drift fine-tuning with a frozen reference."""
 
 from copy import deepcopy
 
 import torch
 from torch import Tensor, nn
 
-from dsbm_pretrain.dynamics import Variance
+from dsbm_pretrain.dynamics import Variance, scaled_drift
 
 
 class Corrector(nn.Module):
@@ -38,6 +38,30 @@ class Corrector(nn.Module):
         super().train(mode)
         self.reference_model.eval()
         return self
+
+    def reference_drift(
+        self,
+        x: Tensor,
+        t: Tensor,
+    ) -> Tensor:
+        return scaled_drift(
+            self.reference_model(x, t),
+            t,
+            self.variance,
+            "b",
+        )
+
+    def drift(
+        self,
+        x: Tensor,
+        t: Tensor,
+    ) -> Tensor:
+        return scaled_drift(
+            self.model(x, t),
+            t,
+            self.variance,
+            "b",
+        )
 
     def reference(self, x: Tensor) -> Tensor:
         t = torch.ones_like(x[:, :1])

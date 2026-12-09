@@ -1,0 +1,10 @@
+# @package _global_
+
+defaults:
+  - gaussians
+  - _self_
+
+algorithm:
+  controller_objective: am
+
+output_dir: outputs/tsbm/${data.name}/am/seed_${seed}/${now:%Y-%m-%d_%H-%M-%S-%f}

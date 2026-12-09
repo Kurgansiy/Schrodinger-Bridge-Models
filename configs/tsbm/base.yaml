@@ -1,9 +1,15 @@
 # @package _global_
 # Only options consumed by the current Lightning trainer belong here.
+
 seed: 42
+
 model:
   width: 128
+
 algorithm:
+  controller_objective: am
+  trajectories_per_source: 4
+
   stages: 20
   controller_steps: 1000
   corrector_steps: 1000
@@ -16,26 +22,33 @@ algorithm:
   reward_strength: 1.0
   ema_decay: null
   gradient_clip: 10.0
+
 optimizer:
   controller:
     _target_: torch.optim.Adam
     lr: 0.001
+
   corrector:
     _target_: torch.optim.Adam
     lr: 0.001
+
 metrics:
   num_samples: 1024
   sde_steps: 128
   seed: 12345
   projections: 128
+
 training:
-  accelerator: cpu
+  accelerator: cuda
   precision: 32-true
   resume: null
+
 callbacks:
   evaluation:
     _target_: tsbm.callbacks.TSBMEvaluation
+
 output_dir: outputs/tsbm/${data.name}/seed_${seed}/${now:%Y-%m-%d_%H-%M-%S-%f}
+
 hydra:
   run:
     dir: ${output_dir}
