@@ -1,5 +1,7 @@
 # Tilted Schrödinger Bridge Matching
 
+[Swiss Roll post-training study on MPS with MLflow](docs/swiss_study.md)
+
 Реализация DSBM pretraining и TSBM fine-tuning с фиксированным
 броуновским референсом.
 

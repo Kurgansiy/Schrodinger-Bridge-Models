@@ -29,9 +29,9 @@ class DriftNet(nn.Module):
         return self.layers(torch.cat((x, t, phase.sin(), phase.cos()), -1))
 
 
-def net(inputs, outputs):
+def net(inputs, outputs, device=DEVICE):
     model = nn.Sequential(nn.Linear(inputs, 48), nn.SiLU(), nn.Linear(48, 48),
-                          nn.SiLU(), nn.Linear(48, outputs)).to(DEVICE)
+                          nn.SiLU(), nn.Linear(48, outputs)).to(device)
     nn.init.zeros_(model[-1].weight)
     nn.init.zeros_(model[-1].bias)
     return model
@@ -56,7 +56,7 @@ def simulate(model, control, x, steps):
 
 def features(path):
     steps = path.shape[1] - 1
-    t = torch.arange(steps, device=DEVICE).view(1, -1, 1).expand_as(path[:, :-1, :1]) / steps
+    t = torch.arange(steps, device=path.device).view(1, -1, 1).expand_as(path[:, :-1, :1]) / steps
     return (torch.cat((path[:, :-1], t), -1), torch.cat((path[:, 1:], t + 1 / steps), -1))
 
 
@@ -66,8 +66,8 @@ def step(opt, loss):
     opt.step()
 
 
-def indices(n, batch):
-    return torch.randint(n, (batch,), device=DEVICE)
+def indices(n, batch, device=None):
+    return torch.randint(n, (batch,), device=DEVICE if device is None else device)
 
 
 def fit_corrector(model, opt, path, count):
