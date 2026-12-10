@@ -1,10 +1,30 @@
 \documentclass[10pt]{article}
 \usepackage[a4paper,margin=18mm]{geometry}
 \usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Swiss Roll post-training results}}
+\newcommand{\studyfigure}[2]{%
+  \begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth,height=.85\textwidth,keepaspectratio]{#1.pdf}
+    \caption{#2}
+  \end{figure}\clearpage
+}
+\newcommand{\study}[2]{%
+  \pdfbookmark[0]{#2}{#1}%
+  \input{#1/metrics.tex}\clearpage
+  \begin{landscape}
+    \studyfigure{#1/learning}{#2. Endpoint hit rate and sliced Wasserstein-1 over training. Bands show one sample standard deviation across the 30 paired seeds. The bottom panels show between-seed variance.}
+    \studyfigure{#1/losses}{#2. Final minibatch loss in each optimization phase, by outer cycle. Each panel uses its own vertical scale.}
+    \studyfigure{#1/density}{#2. The trained panels average endpoint densities over 30 seeds. Percentages give the share of endpoints in the reward region, and all panels share one color scale.}
+  \end{landscape}
+}
 \begin{document}
-\input{right_shift/metrics.tex}\clearpage
-\input{inner_endpoint/metrics.tex}\clearpage
-\input{outer_endpoint/metrics.tex}\clearpage
-\input{grid_lines/metrics.tex}\clearpage
-\input{equal_updates/metrics.tex}\clearpage
+\study{right_shift}{Right shift}
+\study{inner_endpoint}{Inner spiral end}
+\study{outer_endpoint}{Outer spiral end}
+\study{grid_lines}{Grid lines}
+\study{equal_updates}{Right shift at 3,600 optimizer updates}
 \end{document}

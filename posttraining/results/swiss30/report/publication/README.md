@@ -1,5 +1,7 @@
 # Swiss Roll figures and tables
 
+The combined PDF groups the metric table, learning curves, optimization losses and endpoint heatmaps for each task. The last section covers the equal-update comparison.
+
 Each folder contains learning curves, phase-specific optimization losses, final endpoint densities, and a LaTeX table. Figures are available as PNG previews and PDF files. The four primary tasks use cycle 24. The equal-updates comparison uses cycle 20 and 3,600 optimizer updates per method.
 
 The learning curves show seed means with one sample standard deviation on each side. Their bottom panels show sample variance with denominator 29. Event-rate variance is measured in squared percentage points. Loss plots summarize the final minibatch of each phase per cycle. Loss panels use their own scales because the methods optimize different objectives.

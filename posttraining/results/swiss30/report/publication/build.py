@@ -200,7 +200,7 @@ def main():
     for p in (ROOT/"runs").glob("*/run.json"):
         m=json.loads(p.read_text()); m["dir"]=p.parent;metas.append(m)
     assert len(metas)==934
-    includes=[]; variance=[]
+    variance=[]
     for name,caption in TASKS.items():
         obj="right_shift" if name=="equal_updates" else name
         block=summaries[summaries.objective==obj]
@@ -222,14 +222,12 @@ def main():
         losses(folder,heading,q,groups)
         density(folder,heading,selected,methods,hits,100*pref.target_hit_rate_mean)
         table(folder,name,heading,q,pref,methods,end)
-        includes.append(r"\input{"+name+r"/metrics.tex}\clearpage")
         for metric,factor in [("hit_rate",100),("sliced_w1",1),("forward_loss",1),("backward_loss",1)]:
             for _,r in q[q[metric+"_sd"].notna()].iterrows():
                 variance.append((name,NAMES[r.method],r.cycle,metric+("_percent" if factor==100 else ""),
                                  r[metric+"_mean"]*factor,r[metric+"_sd"]*factor,(r[metric+"_sd"]*factor)**2,30))
     pd.DataFrame(variance,columns=["study","method","cycle","metric","mean","sample_sd","sample_variance","seeds"]).to_csv(OUT/"learning_statistics.csv",index=False)
-    (OUT/"tables.tex").write_text("\n".join([r"\documentclass[10pt]{article}",r"\usepackage[a4paper,margin=18mm]{geometry}",
-                 r"\usepackage{booktabs}",r"\begin{document}",*includes,r"\end{document}"])+"\n")
+
 
 if __name__=="__main__":
     main()
