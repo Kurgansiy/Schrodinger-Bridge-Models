@@ -1,6 +1,6 @@
 # Tilted Schrödinger Bridge Matching
 
-[Swiss Roll post-training study on MPS with MLflow](docs/swiss_study.md)
+[Swiss Roll: модели, графики, таблицы и краткий отчёт на русском](posttraining/results/swiss30/README.md) · [Протокол обучения на MPS с MLflow](docs/swiss_study.md)
 
 Реализация DSBM pretraining и TSBM fine-tuning с фиксированным
 броуновским референсом.

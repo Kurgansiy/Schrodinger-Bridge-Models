@@ -1,0 +1,48 @@
+\begin{table}[p]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Right shift at 3,600 optimizer updates ($\lambda$ = 1). Final metrics after 20 outer cycles.}
+\label{tab:swiss-equal_updates}
+\begin{tabular}{lrrrrr}
+\toprule
+\multicolumn{6}{l}{\textbf{Reward and target agreement}} \\
+Method & Hit (\%) & Gap (pp) & Abs. gap (pp) & Reward & Reward gap \\
+\midrule
+Pretrained & $64.14$ & $-26.10$ & $26.10$ & $0.256$ & $-0.650$ \\
+TSBM & $88.64\,\pm\,1.36$ & $-1.60\,\pm\,1.36$ & $1.69\,\pm\,1.24$ & $0.873\,\pm\,0.037$ & $-0.034\,\pm\,0.037$ \\
+D2E-cLV & $\mathbf{88.75}\,\pm\,0.64$ & $\mathbf{-1.48}\,\pm\,0.64$ & $\mathbf{1.49}\,\pm\,0.62$ & $\mathbf{0.886}\,\pm\,0.017$ & $\mathbf{-0.020}\,\pm\,0.017$ \\
+D2E-cTB & $88.51\,\pm\,0.78$ & $-1.73\,\pm\,0.78$ & $1.73\,\pm\,0.77$ & $0.883\,\pm\,0.023$ & $-0.023\,\pm\,0.023$ \\
+\bottomrule
+\end{tabular}\par\smallskip
+\begin{tabular}{lrrrr}
+\toprule
+\multicolumn{5}{l}{\textbf{Distribution and geometry}} \\
+Method & $\mathrm{SW}_1$ & $\mathrm{SW}_2^2$ & NN $E\to S$ & NN $S\to E$ \\
+\midrule
+Pretrained & $0.4154$ & $0.2620$ & $0.0664$ & $0.0422$ \\
+TSBM & $0.0458\,\pm\,0.0166$ & $0.0041\,\pm\,0.0029$ & $0.0709\,\pm\,0.0008$ & $\mathbf{0.0528}\,\pm\,0.0020$ \\
+D2E-cLV & $0.0448\,\pm\,0.0114$ & $\mathbf{0.0034}\,\pm\,0.0014$ & $0.0712\,\pm\,0.0006$ & $0.0542\,\pm\,0.0014$ \\
+D2E-cTB & $\mathbf{0.0445}\,\pm\,0.0124$ & $0.0036\,\pm\,0.0018$ & $\mathbf{0.0709}\,\pm\,0.0008$ & $0.0539\,\pm\,0.0017$ \\
+\bottomrule
+\end{tabular}\par\smallskip
+\begin{tabular}{lrrrrr}
+\toprule
+\multicolumn{6}{l}{\textbf{Path costs and timing (lower is better)}} \\
+Method & Transport cost & Control energy & Training (s) & Sampling (s) & Train + sample (s) \\
+\midrule
+Pretrained & $1.595$ & $0.000$ & $0.000$ & $0.323$ & $0.323$ \\
+TSBM & $\mathbf{2.322}\,\pm\,0.069$ & $\mathbf{0.417}\,\pm\,0.052$ & $\mathbf{2.465}\,\pm\,0.009$ & $\mathbf{0.521}\,\pm\,0.005$ & $\mathbf{2.986}\,\pm\,0.012$ \\
+D2E-cLV & $2.326\,\pm\,0.046$ & $0.505\,\pm\,0.051$ & $2.825\,\pm\,0.008$ & $0.522\,\pm\,0.003$ & $3.347\,\pm\,0.009$ \\
+D2E-cTB & $2.332\,\pm\,0.056$ & $0.497\,\pm\,0.058$ & $2.817\,\pm\,0.009$ & $0.522\,\pm\,0.004$ & $3.338\,\pm\,0.011$ \\
+\bottomrule
+\end{tabular}\par\smallskip
+\begin{minipage}{0.94\linewidth}\footnotesize
+Target hit rate 90.23\%, target mean reward 0.9062.
+Entries are means $\pm$ one sample SD across 30 training seeds. Pretrained is a single fixed evaluation.
+Bold marks the best unrounded mean among the fine-tuned methods. Hit rate and reward are ranked by proximity to the target, and signed gaps by proximity to zero. For all remaining columns, smaller is better.
+Gaps are model minus target. Abs. gap averages the absolute error per seed. pp denotes percentage points.
+SW uses 128 projections to the tilted reference. NN is mean nearest-neighbor distance between endpoints (E) and held-out spiral points (S). Lower distances indicate closer agreement.
+Training excludes evaluation. Sampling covers generation of 4,096 endpoints on Apple MPS. Train + sample sums these times per seed.
+\end{minipage}
+\end{table}
